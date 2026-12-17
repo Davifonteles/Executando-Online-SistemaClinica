@@ -33,6 +33,14 @@ Na tela de entrada, em **Dados para simular**:
 
 **Online:** em *Settings → Pages*, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`. O site fica em `https://davifonteles.github.io/Executando-Online-SistemaClinica/`.
 
+**No Codespaces (ou no terminal):**
+
+```bash
+bash iniciar.sh
+```
+
+O site sobe na porta 8080. No Codespaces, clique em **Abrir no navegador** no aviso que aparece (ou abra a aba **Portas** e clique no link da porta 8080). Para parar, aperte `Ctrl+C`. Para usar outra porta: `bash iniciar.sh 3000`.
+
 **No computador:** basta abrir o arquivo `index.html` no navegador.
 
 **Versão Java original:**
