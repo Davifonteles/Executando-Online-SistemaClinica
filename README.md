@@ -19,7 +19,15 @@ Sistema de consultas médicas que roda direto no navegador, publicado pelo GitHu
 - **Médico:** ver a agenda, realizar consultas (com descrição e valor cobrado de quem é particular), ver os atendimentos, exportar as consultas realizadas em CSV e ver as avaliações recebidas.
 - Valores para pacientes particulares: Cardiologia R$ 300, Dermatologia R$ 200, Clínico Geral R$ 150, outras especialidades R$ 250. Quem tem plano não paga.
 
-Os dados ficam salvos no próprio navegador (localStorage). O botão "Restaurar dados de exemplo", na tela de entrada, apaga tudo e volta aos dados iniciais.
+Os dados ficam salvos no próprio navegador (localStorage).
+
+## Dados para simular
+
+Na tela de entrada, em **Dados para simular**:
+
+- **Carregar dados de teste:** cria 5 médicos com planos diferentes (um só atende particular), 20 pacientes, consultas já realizadas com avaliações e comentários, consultas para hoje e para os próximos dias, um dia lotado (3 consultas) para cada médico e pacientes na lista de espera. Dá para entrar como médico e atender, ou como paciente e agendar, cancelar e avaliar.
+- **Dados de exemplo:** volta aos 3 médicos e 2 pacientes do projeto original.
+- **Limpar dados:** apaga tudo para começar do zero.
 
 ## Como rodar
 

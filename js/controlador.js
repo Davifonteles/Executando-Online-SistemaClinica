@@ -62,6 +62,18 @@ class SistemaController {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  // carrega o cenário de teste (vários médicos, pacientes e consultas)
+  carregarDadosDeTeste() {
+    this.sistema = sistemaDeTeste();
+    this.salvar();
+  }
+
+  // apaga tudo: sem médicos, pacientes nem consultas
+  limparDados() {
+    this.sistema = new SistemaConsultaMedica();
+    this.salvar();
+  }
+
   // apaga tudo e volta aos dados de exemplo do Main.java
   restaurarExemplo() {
     this.sistema = sistemaDeExemplo();

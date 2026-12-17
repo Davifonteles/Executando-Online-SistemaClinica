@@ -159,17 +159,45 @@ function conteudoLogin() {
     h("p.cadastro", "Não encontrou seu nome? ",
       h("button.link", { onclick: () => { estadoLogin.tela = medico ? "cadMedico" : "cadPaciente"; estadoLogin.mensagem = null; mostrarLogin(); } },
         medico ? "Cadastrar médico" : "Cadastrar paciente")),
-    h("p.restaurar", h("button.link.suave", {
-      onclick: () => {
-        if (confirm("Apagar todos os dados salvos neste navegador e voltar aos dados de exemplo?")) {
-          controller.restaurarExemplo();
-          estadoLogin.selecionado = null;
-          estadoLogin.mensagem = "Dados de exemplo restaurados.";
-          estadoLogin.tipoMensagem = "ok";
-          mostrarLogin();
-        }
-      },
-    }, "Restaurar dados de exemplo")));
+    h("div.simulacao",
+      h("span.rotulo", "DADOS PARA SIMULAR"),
+      h("div.simulacao-botoes",
+        h("button.btn.leve.pequeno", { onclick: () => trocarDados("teste") }, "Carregar dados de teste"),
+        h("button.btn.secundario.pequeno", { onclick: () => trocarDados("exemplo") }, "Dados de exemplo"),
+        h("button.btn.perigo.pequeno", { onclick: () => trocarDados("limpar") }, "Limpar dados"))));
+}
+
+function trocarDados(tipo) {
+  const opcoes = {
+    teste: {
+      titulo: "Carregar dados de teste?",
+      sub: "Cria 5 médicos, 20 pacientes, consultas já realizadas com avaliações, consultas para hoje e para os próximos dias, dias lotados e pacientes na lista de espera. Os dados atuais serão substituídos.",
+      botao: "Carregar dados de teste", acao: () => controller.carregarDadosDeTeste(),
+      msg: "Dados de teste carregados. Entre como médico ou paciente para simular.",
+    },
+    exemplo: {
+      titulo: "Voltar aos dados de exemplo?",
+      sub: "Volta aos 3 médicos e 2 pacientes do projeto original, sem consultas. Os dados atuais serão substituídos.",
+      botao: "Usar dados de exemplo", acao: () => controller.restaurarExemplo(),
+      msg: "Dados de exemplo restaurados.",
+    },
+    limpar: {
+      titulo: "Limpar todos os dados?",
+      sub: "Apaga todos os médicos, pacientes e consultas salvos neste navegador. Depois é só cadastrar do zero.",
+      botao: "Limpar dados", perigo: true, acao: () => controller.limparDados(),
+      msg: "Todos os dados foram apagados.",
+    },
+  }[tipo];
+  dialogo({
+    titulo: opcoes.titulo, subtitulo: opcoes.sub, botao: opcoes.botao, perigo: opcoes.perigo,
+    aoConfirmar: () => {
+      opcoes.acao();
+      estadoLogin.selecionado = null;
+      estadoLogin.mensagem = opcoes.msg;
+      estadoLogin.tipoMensagem = "ok";
+      mostrarLogin();
+    },
+  });
 }
 
 function entrar() {

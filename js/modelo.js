@@ -321,3 +321,123 @@ function proximosDiasUteis() {
 function dinheiro(v) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+
+// ------------------------------------------------------------ dados de teste
+/**
+ * Cria um cenário completo para simular o sistema: 5 médicos de planos
+ * diferentes, 20 pacientes, consultas já realizadas (com avaliações),
+ * consultas marcadas para hoje e para os próximos dias, dias lotados
+ * (3 consultas) e pacientes na lista de espera.
+ */
+function sistemaDeTeste() {
+  const s = new SistemaConsultaMedica();
+
+  const medicos = [
+    new Medico("Davi", "Cirurgia", ["Unimed", "Hapvida"]),
+    new Medico("Ana Souza", "Dermatologia", ["Hapvida", "Amil"]),
+    new Medico("Paulo Lima", "Clínico Geral", ["Unimed", "SulAmérica"]),
+    new Medico("Carla Mendes", "Cardiologia", ["Amil", "Bradesco Saúde", "Unimed"]),
+    new Medico("Rafael Costa", "Pediatria", []), // só particular
+  ];
+  medicos.forEach(m => s.adicionarMedico(m));
+
+  const pacientes = [
+    ["Maria", 30, SEM_PLANO], ["Fernanda", 22, "Hapvida"], ["João Silva", 45, "Unimed"],
+    ["Lucas Oliveira", 8, SEM_PLANO], ["Beatriz Santos", 34, "Amil"], ["Pedro Alves", 61, "Unimed"],
+    ["Juliana Rocha", 27, "Hapvida"], ["Gabriel Martins", 39, "SulAmérica"], ["Larissa Gomes", 52, "Bradesco Saúde"],
+    ["Mateus Ferreira", 19, SEM_PLANO], ["Camila Ribeiro", 41, "Amil"], ["Thiago Barbosa", 33, "Unimed"],
+    ["Isabela Carvalho", 6, SEM_PLANO], ["Rodrigo Teixeira", 58, "Bradesco Saúde"], ["Aline Pereira", 29, "Hapvida"],
+    ["Felipe Araújo", 47, SEM_PLANO], ["Patrícia Moura", 36, "SulAmérica"], ["Gustavo Dias", 70, "Unimed"],
+    ["Renata Cardoso", 25, "Amil"], ["Bruno Nogueira", 12, SEM_PLANO],
+  ].map(([n, i, p]) => new Paciente(n, i, p));
+  pacientes.forEach(p => s.adicionarPaciente(p));
+
+  const atende = (m, p) => semPlano(p) || m.planosAceitos.includes(p.planoSaude);
+  const pacientesDe = m => pacientes.filter(p => atende(m, p));
+
+  // dias úteis antes de hoje (para consultas já realizadas)
+  const diasPassados = [];
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  while (diasPassados.length < 6) {
+    d.setDate(d.getDate() - 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) diasPassados.push(new Date(d));
+  }
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const futuros = proximosDiasUteis();
+
+  const descricoes = [
+    "Consulta de rotina. Paciente sem queixas, exames em dia.",
+    "Queixa de dor de cabeça frequente. Solicitado hemograma e retorno em 30 dias.",
+    "Avaliação pós-tratamento, boa evolução.",
+    "Pressão levemente alta. Orientado sobre alimentação e atividade física.",
+    "Lesão na pele avaliada, receitado creme e acompanhamento.",
+    "Check-up anual completo. Pedidos exames de sangue.",
+  ];
+  const comentarios = [
+    "Muito atencioso, explicou tudo com calma.", "Atendimento rápido e eficiente.",
+    "Gostei bastante, recomendo!", "Esperei um pouco, mas a consulta foi boa.",
+    "Excelente profissional.", null, "Poderia ter explicado melhor o tratamento.", null,
+  ];
+  const notas = [5, 5, 4, 4, 5, 3, 4, 5, 2, 5];
+
+  let k = 0;
+  const pegar = (lista, i) => lista[i % lista.length];
+
+  medicos.forEach((m, mi) => {
+    const lista = pacientesDe(m);
+
+    // 1) consultas já realizadas (passado), a maioria avaliada
+    diasPassados.forEach((dia, di) => {
+      if ((di + mi) % 2 === 1) return;
+      [HORAS[(mi + di) % 5], HORAS[(mi + di + 2) % 5]].forEach((hora, hi) => {
+        const p = pegar(lista, mi * 3 + di + hi * 5);
+        const c = new Consulta(m, p, montarDataHora(dia, hora));
+        c.realizarConsulta(pegar(descricoes, k), valorParticular(m));
+        if (k % 4 !== 3) c.avaliar(pegar(notas, k), pegar(comentarios, k));
+        s.consultas.push(c);
+        k++;
+      });
+    });
+
+    // 2) consultas de hoje, para aparecerem na agenda do médico
+    if (mi < 3) {
+      [HORAS[(mi + 1) % 5], HORAS[(mi + 3) % 5]].forEach((hora, hi) => {
+        s.consultas.push(new Consulta(m, pegar(lista, mi + hi * 7 + 2), montarDataHora(hoje, hora)));
+      });
+    }
+
+    // 3) próximos dias: uma consulta por dia, e um dia lotado (3) com lista de espera
+    const diaLotado = futuros[mi % futuros.length];
+    futuros.forEach((dia, di) => {
+      const qtd = dia === diaLotado ? LIMITE_POR_DIA : (di + mi) % 3 === 0 ? 1 : 0;
+      for (let i = 0; i < qtd; i++) {
+        s.consultas.push(new Consulta(m, pegar(lista, mi * 2 + di + i * 4 + 1), montarDataHora(dia, HORAS[(i * 2 + mi) % 5])));
+      }
+    });
+    // dois pacientes esperando uma vaga no dia lotado
+    for (let i = 0; i < 2; i++) {
+      s.listaEspera.push(new Consulta(m, pegar(lista, mi + i * 3 + 5), montarDataHora(diaLotado, HORAS[(i * 2 + mi + 1) % 5])));
+    }
+  });
+
+  // garante que a paciente "Maria" tenha algo em cada parte da tela dela
+  const maria = pacientes[0];
+  const rafael = medicos[4];
+  const proxMaria = montarDataHora(futuros[futuros.length - 1], 17);
+  if (!s.consultas.some(c => c.medico === rafael && c.dataHora === proxMaria)) {
+    s.consultas.push(new Consulta(rafael, maria, proxMaria));
+  }
+  const passada = new Consulta(medicos[2], maria, montarDataHora(diasPassados[diasPassados.length - 1], 11));
+  passada.realizarConsulta("Consulta de rotina, tudo certo.", valorParticular(medicos[2]));
+  s.consultas.push(passada); // sem nota: aparece "Avaliar atendimento"
+
+  // evita dois pacientes no mesmo horário do mesmo médico
+  const vistos = new Set();
+  s.consultas = s.consultas.filter(c => {
+    const chave = c.medico.nome + c.dataHora;
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  });
+  return s;
+}

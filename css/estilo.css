@@ -167,8 +167,10 @@ small { color: var(--suave); font-size: 13px; }
 .mensagem { font-weight: 700; font-size: 13px; min-height: 18px; }
 .mensagem.erro { color: var(--perigo); }
 .mensagem.ok { color: var(--ok); }
-.cadastro, .restaurar { text-align: center; color: var(--suave); font-size: 13px; }
-.restaurar { margin-top: -6px; }
+.cadastro { text-align: center; color: var(--suave); font-size: 13px; }
+.simulacao { border-top: 1px solid var(--borda); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.simulacao .rotulo { font-size: 11px; font-weight: 700; color: var(--suave); letter-spacing: .04em; }
+.simulacao-botoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .campos { display: flex; flex-direction: column; gap: 14px; }
 .botoes-duplos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
