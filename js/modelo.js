@@ -265,9 +265,10 @@ function carregarSistema() {
     const texto = localStorage.getItem(CHAVE_ARMAZENAMENTO);
     if (texto) return SistemaConsultaMedica.deJSON(JSON.parse(texto));
   } catch (e) {
-    console.warn("Não foi possível ler os dados salvos; usando exemplo.", e);
+    console.warn("Não foi possível ler os dados salvos; usando dados de teste.", e);
   }
-  return sistemaDeExemplo();
+  // primeira vez neste navegador: já começa com os dados de teste
+  return sistemaDeTeste();
 }
 
 function salvarSistema(sistema) {
